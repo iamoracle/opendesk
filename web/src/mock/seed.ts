@@ -245,6 +245,7 @@ export function defaultAi(): AISettings {
     widget_blocked_topics: [],
     widget_monthly_cap_usd: 0,
     widget_collect_email: true,
+    widget_images: "vision",
   };
 }
 
