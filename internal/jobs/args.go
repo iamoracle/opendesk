@@ -122,6 +122,9 @@ const (
 	TriggerTicketUpdated = "ticket_updated"
 	// TriggerCallEnded: a phone call reached its final state (contracts/phone.md).
 	TriggerCallEnded = "call_ended"
+	// TriggerTime: a scan every few minutes runs these automations on tickets whose
+	// durations match, once per ticket until it changes (contracts/api.md "Time automations").
+	TriggerTime = "time"
 )
 
 // TicketTriggerArgs runs SLA assignment, automations, auto-assignment and notifications
@@ -557,6 +560,7 @@ type CustomerPortalForgotArgs struct {
 	WorkspaceID uuid.UUID `json:"workspace_id"`
 	Slug        string    `json:"slug"`
 	Email       string    `json:"email"`
+	Locale      string    `json:"locale,omitempty"` // the page's language, for the email
 }
 
 func (CustomerPortalForgotArgs) Kind() string { return "helpdesk.customer_portal_forgot" }

@@ -8,7 +8,7 @@ import { relLong, relShort, fullDate } from "@/lib/format";
 import { ease } from "@/lib/motion";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tooltip } from "@/components/ui/tooltip";
-import { ChannelIcon, channelLabel, PriorityIcon, SeverityChip, severityLabel, SlaPill, slaState, StatusIcon } from "./bits";
+import { ChannelIcon, channelLabel, PriorityIcon, SeverityChip, severityLabel, SlaPill, slaAtRisk, slaState, StatusIcon } from "./bits";
 import { useDisplay } from "./fields";
 import { SetByOllie, useOllieNote } from "./ollie";
 import { aiDecisions } from "@/lib/decisions";
@@ -21,6 +21,7 @@ import { LiveChatBadge, NewCount, UrgentEdge, WaitPill, urgentWash, useChatWait,
 import { TicketTeamChips, useTeamsCtx } from "./teams";
 import { requesterLabel } from "./requester";
 import { browserClick } from "@/lib/links";
+import { AIWorkingMark } from "./AIWorking";
 
 export type QuickAction = "assign" | "snooze" | "solve";
 
@@ -55,8 +56,7 @@ export function awaitingReply(t: Ticket) {
 
 /** SLA only when it matters: due soon or breached. On track says nothing. */
 function SlaIfAtRisk({ ticket }: { ticket: Ticket }) {
-  const s = slaState(ticket);
-  if (!s || s.state === "on_track") return null;
+  if (!slaAtRisk(slaState(ticket))) return null;
   return <SlaPill ticket={ticket} />;
 }
 
@@ -330,6 +330,7 @@ const Row = forwardRef<HTMLAnchorElement, RowProps>(function TicketRow(
               {channel}
               <TicketTeamChips t={t} ctx={teams} plain className="ml-0.5 shrink" />
               <Viewers ticketId={t.id} bare />
+              <AIWorkingMark ticket={t} />
               <span className="flex-1" />
               {end}
             </div>
@@ -376,6 +377,7 @@ const Row = forwardRef<HTMLAnchorElement, RowProps>(function TicketRow(
             {wait && <Labels labels={t.tags} className="shrink-0" />}
             {chips}
             <Viewers ticketId={t.id} bare={handledLive} />
+            <AIWorkingMark ticket={t} />
             <NewCount count={newCount} urgent={urgent} />
             {wait ? <WaitPill wait={wait} /> : <SlaIfAtRisk ticket={t} />}
             {lastNote && <NoteMark note={lastNote} />}

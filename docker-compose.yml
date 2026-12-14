@@ -172,6 +172,8 @@ services:
       MCP_BOX_CLIENT_SECRET: ${MCP_BOX_CLIENT_SECRET:-}
       MCP_GITHUB_CLIENT_ID: ${MCP_GITHUB_CLIENT_ID:-}
       MCP_GITHUB_CLIENT_SECRET: ${MCP_GITHUB_CLIENT_SECRET:-}
+      MCP_LINEAR_CLIENT_ID: ${MCP_LINEAR_CLIENT_ID:-}
+      MCP_LINEAR_CLIENT_SECRET: ${MCP_LINEAR_CLIENT_SECRET:-}
       POSTHOG_KEY: ${POSTHOG_KEY:-}
       POSTHOG_HOST: ${POSTHOG_HOST:-https://us.i.posthog.com}
       WEB_POSTHOG_KEY: ${WEB_POSTHOG_KEY:-}
@@ -296,7 +298,7 @@ services:
   # no S3 client image is needed.
   s3-init:
     profiles: [minio, s3]
-    image: curlimages/curl:8.23.0
+    image: curlimages/curl:8.24.0
     restart: "no"
     logging: *logging
     environment:
@@ -346,7 +348,7 @@ services:
   ollama:
     <<: *hardening
     profiles: [ollama]
-    image: ${OLLAMA_IMAGE:-ollama/ollama:0.40.19}
+    image: ${OLLAMA_IMAGE:-ollama/ollama:0.40.21}
     environment:
       OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-30m}
     volumes:
@@ -355,7 +357,7 @@ services:
 
   ollama-init:
     profiles: [ollama]
-    image: ${OLLAMA_IMAGE:-ollama/ollama:0.40.19}
+    image: ${OLLAMA_IMAGE:-ollama/ollama:0.40.21}
     restart: "no"
     logging: *logging
     environment:

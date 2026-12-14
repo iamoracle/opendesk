@@ -540,7 +540,24 @@
     "previewLabel": "Vista previa en vivo del widget",
     "previewFailed": "No se pudo cargar la vista previa. Tus ajustes se guardan igual.",
     "previewHint": "Este es el widget real con tus cambios sin guardar. Pruébalo: escribe, toca una sugerencia, abre un chat.",
-    "previewHidden": "El widget está oculto en tu sitio. Activa «Mostrar el widget» para volver a mostrarlo."
+    "previewHidden": "El widget está oculto en tu sitio. Activa «Mostrar el widget» para volver a mostrarlo.",
+    "languages": "Idiomas",
+    "languagesHint": "Escribe los textos del widget en más idiomas. Cada visitante ve los textos en su idioma, y los textos predeterminados en cualquier otro.",
+    "languageDefault": "Predeterminado",
+    "languageAdd": "Añadir idioma",
+    "languageSearch": "Buscar idiomas",
+    "languageRemove": "Quitar {{name}}",
+    "languageEditing": "Idioma de los textos",
+    "languageProblem": "Hay que corregir un texto en este idioma",
+    "languageNone": "Solo los textos predeterminados. Añade un idioma para escribir los textos en él.",
+    "languageDefaultHint": "Los textos predeterminados se muestran en todos los idiomas que no tienen los suyos.",
+    "languageFallback": "Editando los textos en {{name}}. Un campo vacío muestra el texto predeterminado.",
+    "suggestionsLanguageHint": "Sugerencias en {{name}}. Sin ninguna, se muestran las predeterminadas.",
+    "topicLabelIn": "Nombre de {{topic}}",
+    "topicLabelsHint": "Un nombre vacío muestra el predeterminado.",
+    "topicLabelsNone": "Aún no hay temas. Añádelos primero en el idioma predeterminado.",
+    "topicLabelsSaveFirst": "Guarda los temas nuevos para escribir sus nombres en este idioma.",
+    "suggestionsLanguageEmpty": "Ninguna propia. Se muestran las sugerencias predeterminadas."
   },
   "integrations": {
     "title": "Integraciones",
@@ -631,6 +648,16 @@
       "oauthHint": "Vas a iniciar sesión en {{name}} y volver aquí. El inicio de sesión lo comparte el espacio de trabajo.",
       "leaving": "Abriendo {{name}}…",
       "approval": "Ollie solo consulta por su cuenta. Todo lo que crea o cambia algo espera la aprobación de quien lo pidió."
+    },
+    "actor": {
+      "label": "Como quién actúa Ollie",
+      "app": "Actuar como la app",
+      "appHint": "Lo que Ollie crea en {{name}} aparece como Ollie, no como tú, y sigue funcionando si dejas el equipo.",
+      "user": "Actuar como yo",
+      "userHint": "Lo que Ollie hace en {{name}} lleva tu nombre.",
+      "badge": "Actúa como la app",
+      "switchToApp": "Actuar como la app en su lugar",
+      "switchToUser": "Actuar como yo en su lugar"
     },
     "custom": {
       "add": "Añadir por URL",
