@@ -2746,7 +2746,11 @@ export type AISettings = {
   widget_handoff_needs_human?: boolean;
   /** 0..100, default 5: the agent's emails and suggestions to one customer an hour; 0 is no limit. */
   widget_contact_hourly_limit?: number;
+  /** How the chat agent reads pictures visitors send (contracts/agent.md "Pictures"). Default "off". */
+  widget_images?: PicturesMode;
 };
+/** The agent sees pictures, reads their text on the instance, or knows only their file names. */
+export type PicturesMode = "vision" | "ocr" | "off";
 // Asking a teammate's Ollie (contracts/ai.md "Asking a teammate"): the caller's own sharing.
 export type PeerMode = "verbatim" | "summary" | "none";
 export type PeerResult = "answered" | "declined" | "not_shared" | "failed";
@@ -2811,6 +2815,8 @@ export type AIConfig = {
   own_key?: boolean;
   /** Decisions run on the workspace's own TypeSafe or provider key and cost $0. */
   decisions_own_key?: boolean;
+  /** What widget_images can use: the agent's model sees pictures, the instance reads their text (tesseract). */
+  pictures?: { vision: boolean; ocr: boolean };
 };
 
 // The workspace's AI provider (contracts/ai.md "Provider per workspace").

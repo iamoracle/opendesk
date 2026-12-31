@@ -94,7 +94,19 @@
     "capHint": "当 AI 客服在一个自然月内花掉这么多 AI 余额后，它会停止回复，由你的团队接手。所有者和管理员会收到一条通知。",
     "noCap": "不设上限",
     "collectEmail": "转交前先询问邮箱",
-    "collectEmailHint": "访客没有提供邮箱时，AI 客服会主动询问，方便你的团队后续跟进。"
+    "collectEmailHint": "访客没有提供邮箱时，AI 客服会主动询问，方便你的团队后续跟进。",
+    "pictures": "图片",
+    "picturesHint": "访客常常用截图或照片来回复：屏幕上的报错、收据，或让他们卡住的页面。",
+    "picturesMode": "AI 客服如何读取图片",
+    "pictures_vision": "查看图片",
+    "pictures_ocr": "读取文字",
+    "pictures_off": "关闭",
+    "picturesLine_vision": "会话中最近的 3 张图片会发送给 AI 提供商，由模型查看。它们与回复的其他内容一样计为输入。",
+    "picturesLine_ocr": "此服务器会读取最近 6 张图片中的文字，模型只会收到这些文字。图片不会离开你的服务器，也不会产生额外费用。",
+    "picturesLine_off": "AI 客服只知道文件名，并会请访客描述所发送的内容。",
+    "picturesInstead_vision_ocr": "AI 客服模型无法查看图片，因此 AI 客服会改为读取其中的文字。",
+    "picturesInstead_vision_off": "AI 客服模型无法查看图片，此服务器也无法读取其中的文字，因此 AI 客服只知道文件名。",
+    "picturesInstead_ocr_off": "此服务器无法读取图片中的文字（未安装 tesseract），因此 AI 客服只知道文件名。"
   },
   "retry": "重试",
   "overview": {

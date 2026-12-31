@@ -160,6 +160,7 @@ interface AISettings {
   widget_max_replies: number       // 0..100, default 20: AI replies in one conversation before it hands off to the team; 0 = no limit
   // widget_blocked_topics, widget_monthly_cap_usd, widget_collect_email, widget_handoff_agent, widget_handoff_visitor_request,
   // widget_handoff_needs_human, widget_contact_hourly_limit: contracts/agent.md "Guardrails" and "Handoff rules"
+  widget_images: "vision" | "ocr" | "off" // how the chat agent reads pictures visitors send (contracts/agent.md "Pictures"), default "off"
 }
 ```
 
@@ -174,7 +175,8 @@ containing `<`, `>` or control characters, or `instructions` over 2,000 characte
 characters other than newline and tab are stripped), and writes the audit entry
 `ai.settings_updated` with the changed keys (not their values). `reply_language: "workspace"`
 means English unless `instructions` name another language. `widget_max_replies` or
-`widget_contact_hourly_limit` outside 0..100 is `422`. `assistant_auto` replaces the list and takes only the six names above (`422` for any other,
+`widget_contact_hourly_limit` outside 0..100 is `422`, and so is a
+`widget_images` other than `vision`, `ocr` or `off`. `assistant_auto` replaces the list and takes only the six names above (`422` for any other,
 repeats dropped); a stored name outside them reads as absent. Admins only, like every key. What the agent should know and how it sounds are its bot's personality (contracts/bots.md).
 
 ## Models
@@ -207,7 +209,7 @@ interface AIModel {
 
 | method | path | min role | typical cost (default models) | body → response |
 | --- | --- | --- | --- | --- |
-| GET | `/v1/ai/config` | viewer | $0 | `{enabled, provider, models: {default, fast} /* the workspace's effective choices */, embeddings: boolean, features: AISettings, costs: Record<string, number> /* what a typical call of each feature costs on the workspace's chosen models, in US dollars (contracts/billing.md "Typical costs"); on its own key, LLM features are 0 (the workspace pays its provider) and Jev features keep their cost */, metered: boolean /* each call is charged on its real cost */, assistant_name: "Ollie", decisions: DecisionEngine /* contracts/api.md; Jev on the workspace's own key when it has one */, own_key: boolean /* LLM calls run on the workspace's key ("Provider per workspace") */, decisions_own_key: boolean /* decisions run on the workspace's credentials; their costs are 0 */}`; `provider` and `models` are the workspace's |
+| GET | `/v1/ai/config` | viewer | $0 | `{enabled, provider, models: {default, fast} /* the workspace's effective choices */, embeddings: boolean, features: AISettings, costs: Record<string, number> /* what a typical call of each feature costs on the workspace's chosen models, in US dollars (contracts/billing.md "Typical costs"); on its own key, LLM features are 0 (the workspace pays its provider) and Jev features keep their cost */, metered: boolean /* each call is charged on its real cost */, assistant_name: "Ollie", decisions: DecisionEngine /* contracts/api.md; Jev on the workspace's own key when it has one */, own_key: boolean /* LLM calls run on the workspace's key ("Provider per workspace") */, decisions_own_key: boolean /* decisions run on the workspace's credentials; their costs are 0 */, pictures: {vision: boolean /* the chat agent's model sees images */, ocr: boolean /* the instance reads text in pictures */} /* contracts/agent.md "Pictures" */}`; `provider` and `models` are the workspace's |
 | GET | `/v1/ai/models` | viewer | $0 | → `{data: AIModel[], default, fast}` ("Models" above; on the workspace's own key, its provider's models) |
 | PATCH | `/v1/ai/settings` | admin | $0 | `Partial<AISettings>` → `AISettings` |
 | POST | `/v1/tickets/{id}/ai/draft` | agent | $0.03 | `{instructions?: string, tone?: string}` → `{body_html, body_text, sources: KBSource[]}`; uses the thread, contact, saved replies, the top KB matches and, for users, what the workspace's connected tools return ("Drafts and connected tools") |
@@ -766,6 +768,12 @@ reads it. It holds the operator's universal rules: when guidance conflicts, the 
 overrides the system prompt. Data blocks are XML-like tags whose content has `<` and `>` replaced by
 `‹` and `›`, so content cannot close or open a block. Requests time out (90 s, 4 min streaming) and are
 retried on 429, 5xx and 529 with backoff honouring `Retry-After`.
+
+Images: a user turn may carry pictures (only the chat agent sends any, contracts/agent.md
+"Pictures"). Anthropic gets each as an `image` block with base64 data, OpenAI-compatible endpoints as
+an `image_url` content part with a `data:` URL, each after a short text label naming it. The token
+estimate for reserving a call counts an image as `max(width × height / 750, 85)` tokens plus its
+label; the call is charged on the usage the provider reports, like any other.
 
 ## Voice
 

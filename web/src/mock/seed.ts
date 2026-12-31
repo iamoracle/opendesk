@@ -255,6 +255,7 @@ export function defaultAi(): AISettings {
     widget_handoff_visitor_request: true,
     widget_handoff_needs_human: true,
     widget_contact_hourly_limit: 5,
+    widget_images: "off",
   };
 }
 
