@@ -320,9 +320,10 @@ func TestVerificationMergesTheDuplicate(t *testing.T) {
 		t.Fatalf("merged while chatting: pending %d, visitor %d", pending, stillThere)
 	}
 
-	// A day later the chat has gone quiet, and the merge runs.
+	// A day later the chat has gone quiet, and the merge runs, though the visitor still opens
+	// pages with the widget.
 	_, since = e.Events(ws.ID, 0)
-	e.Exec(`UPDATE widget_sessions SET last_seen_at = now() - interval '25 hours' WHERE contact_id = $1`, s.Contact.ID)
+	quietChats(e, s.Contact.ID)
 	if err := widget.RunPendingMerges(e.Ctx, e.D.DB, 100); err != nil {
 		t.Fatal(err)
 	}
@@ -475,6 +476,12 @@ func TestVerificationMergeKeepsProof(t *testing.T) {
 	}
 }
 
+// quietChats moves the contact's chat messages back past the day a merge waits for. Their
+// widget sessions stay as just used.
+func quietChats(e *hdtest.Env, contact uuid.UUID) {
+	e.Exec(`UPDATE messages SET created_at = now() - interval '25 hours' WHERE ticket_id IN (SELECT id FROM tickets WHERE contact_id = $1)`, contact)
+}
+
 // A visitor who is no longer chatting when they confirm merges at once.
 func TestVerificationMergesAtOnceWhenTheChatIsQuiet(t *testing.T) {
 	e, ws := setup(t)
@@ -483,7 +490,7 @@ func TestVerificationMergesAtOnceWhenTheChatIsQuiet(t *testing.T) {
 	e.Scalar(`INSERT INTO contacts (id, workspace_id, email, name) VALUES (gen_random_uuid(), $1, $2, 'Ren') RETURNING id`, &ren, ws.ID, addr)
 	s := wroteVerify(t, e, startVerify(t, e, map[string]any{"key": ws.WidgetKey, "email": addr}), map[string]any{"key": ws.WidgetKey})
 	requestVerification(t, e, hdtest.Auth{Visitor: s.VisitorToken}, false, 200)
-	e.Exec(`UPDATE widget_sessions SET last_seen_at = now() - interval '25 hours' WHERE contact_id = $1`, s.Contact.ID)
+	quietChats(e, s.Contact.ID)
 	e.Do("POST", "/v1/public/chat-verification/confirm", hdtest.Auth{}, map[string]any{"token": linkToken(t, verifyMails(t, e, addr)[0])}).Want(t, 200)
 	var left, pending int
 	e.Scalar(`SELECT count(*) FROM contacts WHERE id = $1`, &left, s.Contact.ID)
@@ -509,7 +516,7 @@ func TestVerificationPendingMergeFollowsTheContact(t *testing.T) {
 
 	// The address is no longer the visitor's: the quiet chat stays apart.
 	e.Exec(`UPDATE contacts SET custom = custom - 'widget_email' WHERE id = $1`, s.Contact.ID)
-	e.Exec(`UPDATE widget_sessions SET last_seen_at = now() - interval '25 hours' WHERE contact_id = $1`, s.Contact.ID)
+	quietChats(e, s.Contact.ID)
 	if err := widget.RunPendingMerges(e.Ctx, e.D.DB, 100); err != nil {
 		t.Fatal(err)
 	}

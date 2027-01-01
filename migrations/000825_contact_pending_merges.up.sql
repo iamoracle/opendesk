@@ -1,5 +1,5 @@
 -- A chat visitor who verified an address another contact holds merges into that contact once
--- their widget sessions have gone quiet, so the chat they are having is never cut off
+-- their chats have gone quiet, so the chat they are having is never cut off
 -- (contracts/api.md "Merging on verification"). One row per visitor waiting to merge.
 CREATE TABLE contact_pending_merges (
     workspace_id uuid NOT NULL,

@@ -3,6 +3,7 @@ package widget
 import (
 	"context"
 	"errors"
+	"fmt"
 	"html"
 	"net/http"
 	"net/url"
@@ -286,10 +287,21 @@ func visitorTopics(ctx context.Context, tx pgx.Tx, wid, cid uuid.UUID) ([]string
 	return topics, nil
 }
 
-// mergeQuietAfter is how long a verified visitor's widget sessions stay unused before their
+// mergeQuietAfter is how long a verified visitor's chats go without a message before their
 // contact merges into the one that holds the address they verified: the chat they are having
 // goes on until then, and the merge ends their sessions.
 const mergeQuietAfter = 24 * time.Hour
+
+// chattingSQL is true while a visitor is chatting: a widget session of theirs still works and
+// a message they can see was sent in one of their chats within secs seconds. Opening a page
+// with the widget is not chatting, so a visitor who comes back every day still merges. ws,
+// contact and secs are SQL expressions.
+func chattingSQL(ws, contact, secs string) string {
+	return `(EXISTS (SELECT 1 FROM widget_sessions s WHERE s.workspace_id = ` + ws + ` AND s.contact_id = ` + contact + ` AND ` + auth.VisitorSessionLive + `)
+		AND EXISTS (SELECT 1 FROM tickets t JOIN messages m ON m.workspace_id = t.workspace_id AND m.ticket_id = t.id
+			WHERE t.workspace_id = ` + ws + ` AND t.contact_id = ` + contact + ` AND t.channel = 'chat'
+			AND m.kind = 'reply' AND m.thread_id IS NULL AND m.deleted_at IS NULL AND m.created_at > now() - make_interval(secs => ` + secs + `)))`
+}
 
 // duplicateOf is the contact that holds addr (its primary or an extra address) other than the
 // visitor's own cid, the oldest when several do; uuid.Nil when none does.
@@ -307,13 +319,10 @@ func duplicateOf(ctx context.Context, q db.Querier, wid, cid uuid.UUID, addr str
 	return owner, err
 }
 
-// visitorActive reports whether the contact has a widget session that still works and was
-// used within mergeQuietAfter.
+// visitorActive reports whether the contact is chatting (chattingSQL, within mergeQuietAfter).
 func visitorActive(ctx context.Context, q db.Querier, wid, cid uuid.UUID) (bool, error) {
 	var active bool
-	err := q.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM widget_sessions s WHERE s.workspace_id = $1 AND s.contact_id = $2
-		AND s.last_seen_at > now() - make_interval(secs => $3) AND `+auth.VisitorSessionLive+`)`,
-		wid, cid, mergeQuietAfter.Seconds()).Scan(&active)
+	err := q.QueryRow(ctx, `SELECT `+chattingSQL("$1", "$2", "$3"), wid, cid, mergeQuietAfter.Seconds()).Scan(&active)
 	return active, err
 }
 
@@ -357,8 +366,7 @@ func mergeVerified(ctx context.Context, tx pgx.Tx, wid, cid uuid.UUID, addr stri
 }
 
 // verifiedEvents follows a visitor's confirmed link. When another contact holds the address and
-// the visitor is still chatting (a widget session used within mergeQuietAfter), the merge waits
-// in contact_pending_merges, so their chat is not cut off; otherwise it runs now
+// the visitor is still chatting (visitorActive), the merge waits in contact_pending_merges, so their chat is not cut off; otherwise it runs now
 // (mergeVerified). Then it publishes what changed (publishVerified).
 func verifiedEvents(ctx context.Context, tx pgx.Tx, wid, cid uuid.UUID, addr string) error {
 	topics, err := visitorTopics(ctx, tx, wid, cid)
@@ -451,13 +459,13 @@ func (pw *pendingMergeWorker) Work(ctx context.Context, _ *river.Job[jobs.Widget
 }
 
 // runPendingMerges merges up to limit visitors whose merge waited (verifiedEvents) and whose
-// widget sessions have now gone quiet, each in its own transaction. Only quiet visitors are
-// picked, so the ones still chatting never hold the others back. A visitor no longer verified
-// by that address, or whose address no other contact holds now, stays as they are.
+// chats have now gone quiet, each in its own transaction. Only quiet visitors are picked, so
+// the ones still chatting never hold the others back, and one merge that fails is tried again
+// next time without stopping the rest. A visitor no longer verified by that address, or whose
+// address no other contact holds now, stays as they are.
 func runPendingMerges(ctx context.Context, d *db.DB, limit int) error {
 	rows, err := d.Pool.Query(ctx, `SELECT p.workspace_id, p.contact_id FROM contact_pending_merges p
-		WHERE NOT EXISTS (SELECT 1 FROM widget_sessions s WHERE s.workspace_id = p.workspace_id AND s.contact_id = p.contact_id
-			AND s.last_seen_at > now() - make_interval(secs => $2) AND `+auth.VisitorSessionLive+`)
+		WHERE NOT `+chattingSQL("p.workspace_id", "p.contact_id", "$2")+`
 		ORDER BY p.created_at LIMIT $1`, limit, mergeQuietAfter.Seconds())
 	if err != nil {
 		return err
@@ -470,12 +478,13 @@ func runPendingMerges(ctx context.Context, d *db.DB, limit int) error {
 	if err != nil {
 		return err
 	}
+	var failed []error
 	for _, p := range list {
 		if err := d.Tx(ctx, func(tx pgx.Tx) error { return runPendingMerge(ctx, tx, p.wid, p.cid) }); err != nil {
-			return err
+			failed = append(failed, fmt.Errorf("contact %s: %w", p.cid, err))
 		}
 	}
-	return nil
+	return errors.Join(failed...)
 }
 
 func runPendingMerge(ctx context.Context, tx pgx.Tx, wid, cid uuid.UUID) error {

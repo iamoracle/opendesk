@@ -1062,11 +1062,11 @@ visitor), and the widget then asks for the link its email form would have.
 
 **Merging on verification.** When the visitor confirms an address another contact holds (its primary or an extra; the
 oldest such contact), their contact is that person's duplicate, and merges into it. A visitor who is still chatting (a
-widget session of theirs that still works was used in the last 24 hours) is never cut off: they are verified on their
+widget session of theirs still works and a reply, theirs or the team's, went into one of their chats in the last 24 hours) is never cut off: they are verified on their
 own contact at once (`contact.updated`, and `contact.verified` with `merged: false`), and the merge waits in
-`contact_pending_merges`. A job every 10 minutes runs each waiting merge once the visitor's sessions have gone 24 hours
-unused, by the address the link confirmed and against the contact that holds it then; a visitor whose contact is gone,
-no longer has that address or is no longer verified by email stays as they are. A visitor with no recent session
+`contact_pending_merges`. A job every 10 minutes runs each waiting merge once the visitor's chats have gone 24 hours
+without a reply (opening a page with the widget does not count), by the address the link confirmed and against the contact that holds it then; a visitor whose contact is gone,
+no longer has that address or is no longer verified by email stays as they are. A visitor who is not chatting
 merges in the confirming transaction. The merge itself is the same either way, as "Merging contacts" does: their chats and messages move to it, it takes their proof (so it is `verified` via `email`),
 and the claim leaves its `custom`. Audit `contact.merged` with `{from, tickets, reason: "email_verified"}` and no actor;
 events `contact.deleted` (the visitor's), `contact.updated` (the stayer) and `ticket.updated` for each moved ticket. The
