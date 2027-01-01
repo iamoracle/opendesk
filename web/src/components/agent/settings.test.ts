@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agentSettings, allHandoffs, handsOff, picturesInEffect, playgroundSettings } from "./settings";
+import { agentSettings, allHandoffs, handsOff, picturesChoices, picturesInEffect, playgroundSettings } from "./settings";
 
 describe("handoff rules", () => {
   it("hands off for every reason by default, with older servers too", () => {
@@ -55,5 +55,14 @@ describe("pictures", () => {
     expect(picturesInEffect("off", all)).toBe("off");
     // An older server that does not say keeps the choice.
     expect(picturesInEffect("ocr", undefined)).toBe("ocr");
+  });
+
+  it("offers reading text where the instance can, or where a self-hoster can add it", () => {
+    const none = { vision: true, ocr: false };
+    expect(picturesChoices("off", none, false)).toEqual(["off", "vision"]);
+    expect(picturesChoices("off", none, true)).toEqual(["off", "vision", "ocr"]);
+    expect(picturesChoices("off", { vision: true, ocr: true }, false)).toEqual(["off", "vision", "ocr"]);
+    expect(picturesChoices("ocr", none, false)).toEqual(["off", "vision", "ocr"]);
+    expect(picturesChoices("off", undefined, false)).toEqual(["off", "vision", "ocr"]);
   });
 });

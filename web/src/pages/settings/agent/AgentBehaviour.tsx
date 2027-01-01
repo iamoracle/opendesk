@@ -28,11 +28,11 @@ import {
   allHandoffs,
   handsOff,
   playgroundSettings,
+  picturesChoices,
   picturesInEffect,
   CAP_MAX,
   HOURLY_LIMIT,
   MAX_REPLIES,
-  PICTURES_MODES,
   TOPICS_MAX,
   topicProblem,
   useAgentDraft,
@@ -41,6 +41,7 @@ import {
 import { BotFace } from "@/components/bots/BotFace";
 import { useUsageLine } from "@/components/bots/bits";
 import { api } from "@/lib/api/endpoints";
+import { config as appConfig } from "@/lib/config";
 import type { AIConfig, AISettings, PicturesMode } from "@/lib/api/types";
 import { q, qk } from "@/lib/queries";
 import { atLeast, useRole } from "@/lib/session";
@@ -189,6 +190,7 @@ export default function AgentBehaviour() {
             onChange={(widget_images) => set({ widget_images })}
             // What the model offers is known for the saved model only.
             support={draft.widget_model === base.widget_model ? config.pictures : undefined}
+            choices={picturesChoices(base.widget_images, config.pictures, appConfig.selfHosted)}
           />
 
           <Section title={t("behaviour.guardrails")} description={t("behaviour.guardrailsHint")}>
@@ -294,7 +296,17 @@ function HandoffSection({ draft, set, checked }: { draft: AgentSettings; set: (p
  * How the agent reads pictures visitors send (contracts/agent.md "Pictures"), with a line on
  * each choice and, when the model or the instance cannot do it, what the agent does instead.
  */
-function PicturesSection({ value, onChange, support }: { value: PicturesMode; onChange: (v: PicturesMode) => void; support: AIConfig["pictures"] }) {
+function PicturesSection({
+  value,
+  onChange,
+  support,
+  choices,
+}: {
+  value: PicturesMode;
+  onChange: (v: PicturesMode) => void;
+  support: AIConfig["pictures"];
+  choices: PicturesMode[];
+}) {
   const { t } = useTranslation("agent");
   const effect = picturesInEffect(value, support);
   const instead = effect === value ? null : value === "ocr" ? "ocr_off" : effect === "ocr" ? "vision_ocr" : "vision_off";
@@ -305,7 +317,7 @@ function PicturesSection({ value, onChange, support }: { value: PicturesMode; on
           <Segmented<PicturesMode>
             value={value}
             onChange={onChange}
-            options={PICTURES_MODES.map((v) => ({ value: v, label: t(`behaviour.pictures_${v}`) }))}
+            options={choices.map((v) => ({ value: v, label: t(`behaviour.pictures_${v}`) }))}
             aria-label={t("behaviour.picturesMode")}
           />
           <p className="text-[12px] leading-[18px] text-fg-3">{t(`behaviour.picturesLine_${value}`)}</p>

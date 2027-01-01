@@ -58,7 +58,7 @@ export function allHandoffs(on: boolean): Partial<AgentSettings> {
   return { widget_handoff_agent: on, widget_handoff_visitor_request: on, widget_handoff_needs_human: on, widget_max_replies: on ? MAX_REPLIES : 0 };
 }
 
-export const PICTURES_MODES: PicturesMode[] = ["off", "vision", "ocr"];
+const PICTURES_MODES: PicturesMode[] = ["off", "vision", "ocr"];
 
 /**
  * How the agent reads pictures once the instance and its model have their say: a model that
@@ -71,6 +71,14 @@ export function picturesInEffect(mode: PicturesMode, support: AIConfig["pictures
   if (m === "vision" && !support.vision) m = "ocr";
   if (m === "ocr" && !support.ocr) m = "off";
   return m;
+}
+
+/**
+ * The choices an admin gets: reading text needs the instance's OCR program, which only a
+ * self-hoster can add, so the cloud offers it only while it has one. A saved choice stays.
+ */
+export function picturesChoices(saved: PicturesMode, support: AIConfig["pictures"], selfHosted: boolean): PicturesMode[] {
+  return PICTURES_MODES.filter((m) => m !== "ocr" || selfHosted || saved === "ocr" || support?.ocr !== false);
 }
 
 /** Plain text a topic may hold: no markup or control characters. */

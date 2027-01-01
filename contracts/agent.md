@@ -93,7 +93,8 @@ the text when the instance has OCR, else the file names. Anthropic models see pi
 the catalog says (`architecture.input_modalities`); an instance's OpenAI-compatible endpoint does when
 `AI_VISION=true`; a workspace's own OpenAI-compatible key never does. `GET /v1/ai/config` reports
 `pictures: {vision, ocr}` for the workspace's chat model, and Settings > AI agent > Behaviour >
-Pictures says what the agent does instead.
+Pictures says what the agent does instead. On the cloud without an OCR program it does not offer `ocr`,
+unless it is the saved value.
 
 Which pictures are read: PNG, JPEG, GIF and WebP attachments of the visitor's own public messages in
 that conversation (inbound replies, not deleted), in the ticket's workspace, at most 20 MB and 16
