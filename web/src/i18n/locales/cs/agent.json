@@ -94,7 +94,19 @@
     "capHint": "Jakmile agent za kalendářní měsíc vyčerpá tuto částku z kreditu na AI, přestane odpovídat a převezme to váš tým. Vlastníci a administrátoři dostanou jedno oznámení.",
     "noCap": "Bez limitu",
     "collectEmail": "Před předáním požádat o e-mail",
-    "collectEmailHint": "Pokud návštěvník nesdělil e-mail, agent si ho vyžádá, aby tým mohl navázat kontakt."
+    "collectEmailHint": "Pokud návštěvník nesdělil e-mail, agent si ho vyžádá, aby tým mohl navázat kontakt.",
+    "pictures": "Obrázky",
+    "picturesHint": "Návštěvníci často odpovídají snímkem obrazovky nebo fotkou: chyba na obrazovce, účtenka, stránka, na které uvízli.",
+    "picturesMode": "Jak agent čte obrázky",
+    "pictures_vision": "Vidí je",
+    "pictures_ocr": "Čte text",
+    "pictures_off": "Vypnuto",
+    "picturesLine_vision": "Poslední 3 obrázky v konverzaci se odešlou poskytovateli AI a model je uvidí. Počítají se jako vstup, stejně jako zbytek odpovědi.",
+    "picturesLine_ocr": "Tento server přečte text v posledních 6 obrázcích a model dostane jen tento text. Obrázky nikdy neopustí váš server a nestojí nic navíc.",
+    "picturesLine_off": "Agent zná jen názvy souborů a požádá návštěvníka, aby popsal, co poslal.",
+    "picturesInstead_vision_ocr": "Model agenta obrázky nevidí, takže agent místo toho čte text v nich.",
+    "picturesInstead_vision_off": "Model agenta obrázky nevidí a tento server v nich neumí přečíst text, takže agent zná jen názvy souborů.",
+    "picturesInstead_ocr_off": "Tento server neumí číst text v obrázcích (není nainstalovaný tesseract), takže agent zná jen názvy souborů."
   },
   "retry": "Zkusit znovu",
   "overview": {

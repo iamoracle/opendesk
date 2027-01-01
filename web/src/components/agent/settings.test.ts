@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agentSettings, allHandoffs, handsOff, playgroundSettings } from "./settings";
+import { agentSettings, allHandoffs, handsOff, picturesChoices, picturesInEffect, playgroundSettings } from "./settings";
 
 describe("handoff rules", () => {
   it("hands off for every reason by default, with older servers too", () => {
@@ -37,5 +37,32 @@ describe("handoff rules", () => {
       widget_handoff_needs_human: false,
       widget_contact_hourly_limit: 5,
     });
+  });
+});
+
+describe("pictures", () => {
+  it("reads no pictures until an admin chooses how, with older servers too", () => {
+    expect(agentSettings(null).widget_images).toBe("off");
+    expect(agentSettings({ widget_images: "vision" } as never).widget_images).toBe("vision");
+  });
+
+  it("steps down to what the model and the instance offer", () => {
+    const all = { vision: true, ocr: true };
+    expect(picturesInEffect("vision", all)).toBe("vision");
+    expect(picturesInEffect("vision", { vision: false, ocr: true })).toBe("ocr");
+    expect(picturesInEffect("vision", { vision: false, ocr: false })).toBe("off");
+    expect(picturesInEffect("ocr", { vision: true, ocr: false })).toBe("off");
+    expect(picturesInEffect("off", all)).toBe("off");
+    // An older server that does not say keeps the choice.
+    expect(picturesInEffect("ocr", undefined)).toBe("ocr");
+  });
+
+  it("offers reading text where the instance can, or where a self-hoster can add it", () => {
+    const none = { vision: true, ocr: false };
+    expect(picturesChoices("off", none, false)).toEqual(["off", "vision"]);
+    expect(picturesChoices("off", none, true)).toEqual(["off", "vision", "ocr"]);
+    expect(picturesChoices("off", { vision: true, ocr: true }, false)).toEqual(["off", "vision", "ocr"]);
+    expect(picturesChoices("ocr", none, false)).toEqual(["off", "vision", "ocr"]);
+    expect(picturesChoices("off", undefined, false)).toEqual(["off", "vision", "ocr"]);
   });
 });

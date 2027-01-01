@@ -12,20 +12,37 @@ import { NoAccess, Row, Section, SettingsPage } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { Segmented } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
 import { IconTile } from "@/components/settings2/bits";
 import { SaveBar } from "@/components/settings/SaveBar";
 import { UnsavedGuard } from "@/components/settings2/UnsavedGuard";
+import { Note } from "@/components/settings2/teams";
 import { OllieMark } from "@/components/assistant/OllieMark";
 import { ModelPicker } from "@/components/ai/ModelPicker";
 import { ChipEditor } from "@/components/agent/ChipEditor";
 import { EmailMailboxes } from "@/components/agent/EmailMailboxes";
 import { LimitField, UsdField } from "@/components/agent/bits";
-import { agentSettings, allHandoffs, handsOff, playgroundSettings, CAP_MAX, HOURLY_LIMIT, MAX_REPLIES, TOPICS_MAX, topicProblem, useAgentDraft, type AgentSettings } from "@/components/agent/settings";
+import {
+  agentSettings,
+  allHandoffs,
+  handsOff,
+  playgroundSettings,
+  picturesChoices,
+  picturesInEffect,
+  CAP_MAX,
+  HOURLY_LIMIT,
+  MAX_REPLIES,
+  TOPICS_MAX,
+  topicProblem,
+  useAgentDraft,
+  type AgentSettings,
+} from "@/components/agent/settings";
 import { BotFace } from "@/components/bots/BotFace";
 import { useUsageLine } from "@/components/bots/bits";
 import { api } from "@/lib/api/endpoints";
-import type { AIConfig, AISettings } from "@/lib/api/types";
+import { config as appConfig } from "@/lib/config";
+import type { AIConfig, AISettings, PicturesMode } from "@/lib/api/types";
 import { q, qk } from "@/lib/queries";
 import { atLeast, useRole } from "@/lib/session";
 import { AI_TONE, tone } from "@/lib/tones";
@@ -168,6 +185,14 @@ export default function AgentBehaviour() {
 
           <HandoffSection draft={draft} set={set} checked={config.decisions?.provider === "typesafe"} />
 
+          <PicturesSection
+            value={draft.widget_images}
+            onChange={(widget_images) => set({ widget_images })}
+            // What the model offers is known for the saved model only.
+            support={draft.widget_model === base.widget_model ? config.pictures : undefined}
+            choices={picturesChoices(base.widget_images, config.pictures, appConfig.selfHosted)}
+          />
+
           <Section title={t("behaviour.guardrails")} description={t("behaviour.guardrailsHint")}>
             <Row label={t("behaviour.topics")} description={t("behaviour.topicsHint")} stack>
               <ChipEditor
@@ -262,6 +287,46 @@ function HandoffSection({ draft, set, checked }: { draft: AgentSettings; set: (p
           suffix={t("behaviour.repliesSuffix")}
           aria-label={t("behaviour.handoffLimit")}
         />
+      </Row>
+    </Section>
+  );
+}
+
+/**
+ * How the agent reads pictures visitors send (contracts/agent.md "Pictures"), with a line on
+ * each choice and, when the model or the instance cannot do it, what the agent does instead.
+ */
+function PicturesSection({
+  value,
+  onChange,
+  support,
+  choices,
+}: {
+  value: PicturesMode;
+  onChange: (v: PicturesMode) => void;
+  support: AIConfig["pictures"];
+  choices: PicturesMode[];
+}) {
+  const { t } = useTranslation("agent");
+  const effect = picturesInEffect(value, support);
+  const instead = effect === value ? null : value === "ocr" ? "ocr_off" : effect === "ocr" ? "vision_ocr" : "vision_off";
+  return (
+    <Section title={t("behaviour.pictures")} description={t("behaviour.picturesHint")}>
+      <Row label={t("behaviour.picturesMode")} stack>
+        <div className="flex flex-col items-start gap-2">
+          <Segmented<PicturesMode>
+            value={value}
+            onChange={onChange}
+            options={choices.map((v) => ({ value: v, label: t(`behaviour.pictures_${v}`) }))}
+            aria-label={t("behaviour.picturesMode")}
+          />
+          <p className="text-[12px] leading-[18px] text-fg-3">{t(`behaviour.picturesLine_${value}`)}</p>
+          {instead && (
+            <Note tone="amber" className="animate-rise-in motion-reduce:animate-none">
+              {t(`behaviour.picturesInstead_${instead}`)}
+            </Note>
+          )}
+        </div>
       </Row>
     </Section>
   );

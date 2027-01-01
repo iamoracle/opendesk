@@ -481,7 +481,8 @@ export class Controller {
    * contact.verified: the visitor opened their link, here or on another device. `merged`: the
    * address was another contact's, so their contact merged into that one and their session
    * ended with it (the browser that typed the address never reads that contact's conversations).
-   * The widget starts over as a new visitor and says where the chat went.
+   * The merge waits while the visitor is chatting, so this comes only after a quiet day. The
+   * widget starts over as a new visitor and says where the chat went.
    */
   private async onVerified(contactId: unknown, status: unknown, merged: boolean) {
     const s = this.s.session;

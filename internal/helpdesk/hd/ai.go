@@ -60,13 +60,25 @@ type AISettings struct {
 	// WidgetContactHourlyLimit bounds the agent's emails to one contact per hour, over all
 	// their tickets, so an automatic correspondent cannot keep it answering.
 	WidgetContactHourlyLimit int `json:"widget_contact_hourly_limit" doc:"Emails and suggestions per customer an hour; 0 = no limit"`
+	// WidgetImages is how the chat agent reads pictures visitors send (contracts/agent.md
+	// "Pictures"): it sees them (vision), reads their text on this instance (ocr), or knows
+	// only their file names (off, the default: no picture is read until an admin chooses).
+	WidgetImages string `json:"widget_images" enum:"vision,ocr,off"`
 }
+
+// How the chat agent reads pictures (AISettings.WidgetImages).
+const (
+	WidgetImagesVision = "vision"
+	WidgetImagesOCR    = "ocr"
+	WidgetImagesOff    = "off"
+)
 
 // DefaultAISettings apply to keys a workspace has not set.
 func DefaultAISettings() AISettings {
 	return AISettings{Enabled: true, Assistant: true, AssistantAuto: []string{}, DraftTools: true, Tone: "friendly", ReplyLanguage: "customer",
 		WidgetMaxReplies: DefaultWidgetMaxReplies, WidgetBlockedTopics: []string{}, WidgetCollectEmail: true,
-		WidgetHandoffAgent: true, WidgetHandoffVisitorRequest: true, WidgetHandoffNeedsHuman: true, WidgetContactHourlyLimit: DefaultWidgetContactHourlyLimit}
+		WidgetHandoffAgent: true, WidgetHandoffVisitorRequest: true, WidgetHandoffNeedsHuman: true, WidgetContactHourlyLimit: DefaultWidgetContactHourlyLimit,
+		WidgetImages: WidgetImagesOff}
 }
 
 // AI returns the workspace's AI settings with defaults for unset keys.
@@ -102,6 +114,7 @@ func (s Settings) AI() AISettings {
 			field("widget_handoff_visitor_request", &a.WidgetHandoffVisitorRequest)
 			field("widget_handoff_needs_human", &a.WidgetHandoffNeedsHuman)
 			field("widget_contact_hourly_limit", &a.WidgetContactHourlyLimit)
+			field("widget_images", &a.WidgetImages)
 		}
 	}
 	if a.WidgetMaxReplies < 0 || a.WidgetMaxReplies > 100 {
@@ -124,6 +137,9 @@ func (s Settings) AI() AISettings {
 	}
 	if strings.TrimSpace(a.Tone) == "" {
 		a.Tone = "friendly"
+	}
+	if a.WidgetImages != WidgetImagesVision && a.WidgetImages != WidgetImagesOCR {
+		a.WidgetImages = WidgetImagesOff
 	}
 	return a
 }
@@ -149,6 +165,7 @@ type AISettingsPatch struct {
 	WidgetBlockedTopics *[]string `json:"widget_blocked_topics,omitempty" maxItems:"20"`
 	WidgetMonthlyCapUSD *float64  `json:"widget_monthly_cap_usd,omitempty" minimum:"0" maximum:"10000" doc:"US dollars, rounded to cents"`
 	WidgetCollectEmail  *bool     `json:"widget_collect_email,omitempty"`
+	WidgetImages        *string   `json:"widget_images,omitempty" enum:"vision,ocr,off" doc:"How the chat agent reads pictures visitors send: sees them (vision), reads their text on the instance (ocr), or only their file names (off)"`
 
 	WidgetHandoffAgent          *bool `json:"widget_handoff_agent,omitempty" doc:"The agent may hand off by itself"`
 	WidgetHandoffVisitorRequest *bool `json:"widget_handoff_visitor_request,omitempty" doc:"A chat message that asks for a person hands off before the agent answers"`
@@ -310,6 +327,14 @@ func ValidateAIPatch(p AISettingsPatch, allowedModel func(string) bool) (map[str
 			return nil, httpx.Validation("widget_contact_hourly_limit must be from 0 to 100")
 		}
 		out["widget_contact_hourly_limit"] = *p.WidgetContactHourlyLimit
+	}
+	if p.WidgetImages != nil {
+		switch *p.WidgetImages {
+		case WidgetImagesVision, WidgetImagesOCR, WidgetImagesOff:
+			out["widget_images"] = *p.WidgetImages
+		default:
+			return nil, httpx.Validation("widget_images must be vision, ocr or off")
+		}
 	}
 	return out, nil
 }

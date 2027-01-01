@@ -61,12 +61,28 @@ describe("mock widget agent", () => {
       { widget_monthly_cap_usd: -1 },
       { widget_monthly_cap_usd: 10_001 },
       { widget_collect_email: "yes" },
+      { widget_images: "always" },
+      { widget_images: true },
     ];
     for (const b of bad) expect((await call("PATCH", "/v1/ai/settings", b)).status, JSON.stringify(b).slice(0, 60)).toBe(422);
     const ok = await call("PATCH", "/v1/ai/settings", { widget_model: "anthropic/claude-haiku-5.5", model: "openai/gpt-5.6-sol", widget_max_replies: 12, widget_blocked_topics: ["  legal   advice "] });
     expect(ok.body).toMatchObject({ widget_model: "anthropic/claude-haiku-5.5", widget_max_replies: 12, widget_blocked_topics: ["legal advice"], widget_answers: true });
     expect((await call("GET", "/v1/ai/config")).body.models.default).toBe("openai/gpt-5.6-sol");
     await call("PATCH", "/v1/ai/settings", { model: "", widget_model: "" });
+  });
+
+  it("saves how the agent reads pictures and says what the model and the instance offer", async () => {
+    const c = (await call("GET", "/v1/ai/config")).body;
+    expect(c.features.widget_images).toBe("off");
+    expect(c.pictures).toEqual({ vision: true, ocr: true });
+    const saved = await call("PATCH", "/v1/ai/settings", { widget_images: "ocr" });
+    expect(saved.status).toBe(200);
+    expect(saved.body.widget_images).toBe("ocr");
+    expect((await call("GET", "/v1/ai/config")).body.features.widget_images).toBe("ocr");
+    // A text-only agent model does not see pictures.
+    await call("PATCH", "/v1/ai/settings", { widget_model: "deepseek/deepseek-v4.1-flash" });
+    expect((await call("GET", "/v1/ai/config")).body.pictures).toEqual({ vision: false, ocr: true });
+    await call("PATCH", "/v1/ai/settings", { widget_model: "", widget_images: "off" });
   });
 
   it("validates widget appearance and builds the public config", async () => {
@@ -273,6 +289,8 @@ describe("mock widget agent", () => {
     const ws = db.workspaces[0];
     const cap = ws.ai.widget_monthly_cap_usd;
     ws.ai.widget_monthly_cap_usd = 0.01;
+    // The demo's own usage is spread over past days, so early in a month this month may have none.
+    ws.aiUsage.push({ ...ws.aiUsage[0], feature: "answer", micro_usd: 20_000, at: new Date().toISOString() });
     const t = chatTicket(ws)!;
     expect(await ollieReply(ws, t)).toBeNull();
     expect(await ollieReply(ws, t)).toBeNull();

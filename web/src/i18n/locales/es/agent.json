@@ -94,7 +94,19 @@
     "capHint": "Cuando el agente ha gastado esta cantidad del saldo de IA en un mes calendario, se calla y tu equipo toma el control. Los propietarios y administradores reciben una notificación.",
     "noCap": "Sin tope",
     "collectEmail": "Pedir un correo antes de derivar",
-    "collectEmailHint": "Si el visitante no compartió un correo, el agente pide uno para que tu equipo pueda hacer seguimiento."
+    "collectEmailHint": "Si el visitante no compartió un correo, el agente pide uno para que tu equipo pueda hacer seguimiento.",
+    "pictures": "Imágenes",
+    "picturesHint": "Los visitantes suelen responder con una captura de pantalla o una foto: un error en pantalla, un recibo, la página en la que se atascaron.",
+    "picturesMode": "Cómo lee el agente las imágenes",
+    "pictures_vision": "Las ve",
+    "pictures_ocr": "Lee el texto",
+    "pictures_off": "Desactivado",
+    "picturesLine_vision": "Las últimas 3 imágenes de la conversación se envían al proveedor de IA y el modelo las ve. Cuentan como entrada, igual que el resto de una respuesta.",
+    "picturesLine_ocr": "Este servidor lee el texto de las últimas 6 imágenes y el modelo recibe solo ese texto. Las imágenes nunca salen de tu servidor y no cuestan nada extra.",
+    "picturesLine_off": "El agente solo conoce los nombres de los archivos y pide al visitante que describa lo que envió.",
+    "picturesInstead_vision_ocr": "El modelo del agente no ve imágenes, así que el agente lee el texto que contienen.",
+    "picturesInstead_vision_off": "El modelo del agente no ve imágenes y este servidor no puede leer el texto que contienen, así que el agente solo conoce los nombres de los archivos.",
+    "picturesInstead_ocr_off": "Este servidor no puede leer el texto de las imágenes (tesseract no está instalado), así que el agente solo conoce los nombres de los archivos."
   },
   "retry": "Intentar de nuevo",
   "overview": {
