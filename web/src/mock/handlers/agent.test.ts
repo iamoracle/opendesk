@@ -289,6 +289,8 @@ describe("mock widget agent", () => {
     const ws = db.workspaces[0];
     const cap = ws.ai.widget_monthly_cap_usd;
     ws.ai.widget_monthly_cap_usd = 0.01;
+    // The demo's own usage is spread over past days, so early in a month this month may have none.
+    ws.aiUsage.push({ ...ws.aiUsage[0], feature: "answer", micro_usd: 20_000, at: new Date().toISOString() });
     const t = chatTicket(ws)!;
     expect(await ollieReply(ws, t)).toBeNull();
     expect(await ollieReply(ws, t)).toBeNull();
