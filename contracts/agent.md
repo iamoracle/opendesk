@@ -107,8 +107,9 @@ read is left out; nothing about a picture stops a reply.
 OCR (`internal/ocr`) runs tesseract (`OCR_TESSERACT`: found on `PATH`, a path, or `off`; languages
 `OCR_LANGS`, default `eng`) with the picture on stdin and the text on stdout: no shell, no file name, an
 empty environment, at most 2 at a time, each at most 20 s and 64 KB of output. Text is kept as valid
-UTF-8 without control characters. In the text read, 13 to 19 digits passing the Luhn check become
-`[card number ending 1234]` before it is stored or sent. Each picture is read once: the masked text
+UTF-8 without control characters. In the text read, a card number (13 to 19 digits starting 2 to 6 and passing the
+Luhn check, also with its expiry date or security code right after it) becomes `[card number ending 1234]` before it is
+stored or sent. Each picture is read once: the masked text
 (at most 20,000 characters) is stored in `ai_picture_readings` (one row per attachment, deleted with
 it), and so is a picture nothing could be read in. A picture whose file was out of reach, or a
 cancelled reply, is tried again next time. Text read in pictures from the visitor's latest messages

@@ -28,6 +28,11 @@ func TestMaskCards(t *testing.T) {
 		"phone +44 20 7946 0958, total $25":          "phone +44 20 7946 0958, total $25",
 		"ref 42424242424242424242424242":             "ref 42424242424242424242424242", // longer than any card
 		"two: 4242424242424242 and 5555555555554444": "two: [card number ending 4242] and [card number ending 4444]",
+		// The expiry date, the security code or a count beside the number, as a card or receipt prints them.
+		"4242 4242 4242 4242 12/29":            "[card number ending 4242] 12/29",
+		"4242424242424242 123":                 "[card number ending 4242] 123",
+		"1 4242 4242 4242 4242":                "1 [card number ending 4242]",
+		"4242 4242 4242 4242 5555555555554444": "[card number ending 4242] [card number ending 4444]",
 	} {
 		if got := maskCards(in); got != want {
 			t.Errorf("%q: got %q", in, got)

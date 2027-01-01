@@ -318,24 +318,44 @@ func (s *Service) readPicture(ctx context.Context, wid uuid.UUID, p visitorPictu
 	return r, true
 }
 
-// cardLike is 13 to 19 digits, single spaces or hyphens allowed between them.
-var cardLike = regexp.MustCompile(`\b\d(?:[ -]?\d){12,18}\b`)
+// digitRun is a run of digits with single spaces or hyphens between them: a card number,
+// perhaps with the expiry date or security code printed right after it.
+var digitRun = regexp.MustCompile(`\b\d(?:[ -]?\d){12,}\b`)
 
-// maskCards replaces payment card numbers (13 to 19 digits passing the Luhn check) with
-// "[card number ending 1234]".
+// digitGroup is one unbroken group of digits in a digitRun.
+var digitGroup = regexp.MustCompile(`\d+`)
+
+// maskCards replaces payment card numbers with "[card number ending 1234]": 13 to 19 digits
+// starting 2 to 6, as card numbers do, that pass the Luhn check, in whole groups of a run of
+// digits. What stands beside the number in the same run stays.
 func maskCards(s string) string {
-	return cardLike.ReplaceAllStringFunc(s, func(m string) string {
-		digits := strings.Map(func(r rune) rune {
-			if r >= '0' && r <= '9' {
-				return r
+	return digitRun.ReplaceAllStringFunc(s, func(run string) string {
+		groups := digitGroup.FindAllStringIndex(run, -1)
+		var out strings.Builder
+		done := 0
+		for i := 0; i < len(groups); i++ {
+			digits, end := "", -1
+			for j := i; j < len(groups) && len(digits) < 19; j++ {
+				digits += run[groups[j][0]:groups[j][1]]
+				if isCard(digits) {
+					end = j
+					break
+				}
 			}
-			return -1
-		}, m)
-		if len(digits) < 13 || len(digits) > 19 || !luhn(digits) {
-			return m
+			if end < 0 {
+				continue
+			}
+			out.WriteString(run[done:groups[i][0]] + "[card number ending " + digits[len(digits)-4:] + "]")
+			done = groups[end][1]
+			i = end
 		}
-		return "[card number ending " + digits[len(digits)-4:] + "]"
+		return out.String() + run[done:]
 	})
+}
+
+// isCard reports whether digits are a payment card number.
+func isCard(digits string) bool {
+	return len(digits) >= 13 && len(digits) <= 19 && digits[0] >= '2' && digits[0] <= '6' && luhn(digits)
 }
 
 // luhn reports whether a string of digits passes the Luhn check.
